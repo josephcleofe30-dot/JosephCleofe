@@ -113,7 +113,8 @@ h1 span{color:var(--muted)}
 .stack-row{display:flex;flex-wrap:wrap;gap:14px}
 .tech{width:80px;text-align:center;font:400 12px "JetBrains Mono";color:var(--muted);letter-spacing:.5px}
 .tech i{display:grid;place-items:center;width:80px;height:80px;margin-bottom:10px;background:var(--tile);border:1px solid var(--line);font-style:normal;font:700 17px "JetBrains Mono";color:var(--text);transition:transform .3s,border-color .3s}
-.tech i img{width:44px;height:44px;object-fit:contain;display:block}
+.tech i img{width:44px;height:44px;object-fit:contain;display:block;filter:brightness(0) invert(1)}
+html[data-theme="light"] .tech i img{filter:brightness(0)}
 .tech:hover i{transform:translateY(-4px);border-color:var(--text)}
 
 .tl{position:relative;padding-left:44px}
@@ -755,6 +756,10 @@ footer{padding-bottom:90px!important;position:relative;z-index:2;text-align:cent
 
         // Draw batman.png into g, then cut away everything outside the liquid mask
         drawCover(g, img);
+        // page colour behind the costume, so the real photo cannot peek out around it
+        g.globalCompositeOperation='destination-over';
+        g.fillStyle=getComputedStyle(root).getPropertyValue('--bg').trim();
+        g.fillRect(0,0,CW,CH);
         g.globalCompositeOperation='destination-in';
         g.setTransform(1,0,0,1,0,0);
         g.drawImage(maskOut,0,0);
@@ -815,6 +820,7 @@ footer{padding-bottom:90px!important;position:relative;z-index:2;text-align:cent
     label();
     window.addEventListener('resize',layout);
     if(window.ResizeObserver) new ResizeObserver(layout).observe(p);
+    if(window.MutationObserver) new MutationObserver(kick).observe(root,{attributes:true,attributeFilter:['data-theme']});
     layout();
   })();
 
