@@ -22,14 +22,6 @@ body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--tex
 a{color:inherit;text-decoration:none}
 #bg3d{position:fixed;inset:0;z-index:0;width:100%;height:100%}
 
-/* ---------- Loader ---------- */
-#loader{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:transform .9s cubic-bezier(.76,0,.24,1)}
-#loader.done{transform:translateY(-100%)}
-#loader .jc{font:500 14px "JetBrains Mono";letter-spacing:6px;color:var(--muted)}
-#pct{font:300 clamp(64px,16vw,120px)/1 "JetBrains Mono";letter-spacing:-4px}
-#bar{width:min(260px,60vw);height:1px;background:var(--line);overflow:hidden}
-#bar i{display:block;height:100%;width:0;background:var(--text)}
-
 /* ---------- Nav ---------- */
 .nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 22px;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);transform:translateY(-100%);transition:transform .8s cubic-bezier(.2,.9,.2,1) .3s}
 body.ready .nav{transform:none}
@@ -114,7 +106,7 @@ h1 span{color:var(--muted)}
 .about{display:grid;grid-template-columns:.8fr 1.2fr;gap:44px;align-items:start}
 .about p{color:var(--muted);line-height:1.8;font-size:16px;margin-bottom:14px}
 .about p strong{color:var(--text);font-weight:600}
-.portrait{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;cursor:crosshair}
+.portrait{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;cursor:crosshair;touch-action:pan-y}
 .portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .portrait canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 
@@ -148,6 +140,29 @@ h1 span{color:var(--muted)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{padding:4px 9px;border:1px solid var(--line);font:400 11px "JetBrains Mono";color:var(--muted)}
 
+/* ---------- Work: live link, cylinder carousel, lightbox ---------- */
+.proj .btn{display:inline-block;margin-top:18px;padding:10px 18px}
+.cyl{user-select:none;-webkit-user-select:none}
+.cyl-stage{position:relative;perspective:1400px;overflow:hidden;cursor:grab;touch-action:pan-y;outline:none;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 60%,transparent)}
+.cyl-stage.drag{cursor:grabbing}
+.cyl-stage:focus-visible{border-color:var(--text)}
+.cyl-ring{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.cyl-item{position:absolute;left:calc(var(--w)/-2);top:calc(var(--h)/-2);width:var(--w);height:var(--h);margin:0;overflow:hidden;border:1px solid var(--line);background:var(--panel);box-shadow:var(--shadow);backface-visibility:hidden;-webkit-backface-visibility:hidden;cursor:pointer}
+.cyl-item img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.cyl-item figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 9px;font:500 11px "JetBrains Mono";letter-spacing:1px;text-transform:uppercase;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.7));pointer-events:none}
+.cyl-ui{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:16px}
+.cyl-cap{min-width:170px;text-align:center;font:500 13px "JetBrains Mono"}
+.cyl-dots{display:flex;justify-content:center;gap:8px;margin-top:12px}
+.cyl-dots button{width:22px;height:4px;border:0;background:var(--line);cursor:pointer;transition:background .3s,width .3s}
+.cyl-dots button.on{background:var(--text);width:38px}
+.lb{position:fixed;inset:0;z-index:95}
+.lb-curtain,.lb-body{position:absolute;inset:0}
+.lb-curtain{background:var(--text)}
+.lb-body{background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:60px 18px 28px}
+.lb-body img{max-width:min(1200px,100%);max-height:calc(100vh - 150px);object-fit:contain;border:1px solid var(--line);box-shadow:var(--shadow)}
+.lb-x{position:absolute;top:14px;right:14px}
+.lb-cap{font:500 13px "JetBrains Mono";letter-spacing:1px;color:var(--muted);text-transform:uppercase}
+
 /* ---------- Contact ---------- */
 .rows{display:grid;gap:12px}
 .row{display:flex;align-items:center;gap:16px;padding:20px 22px;background:var(--tile);border:1px solid var(--line);cursor:pointer;transition:border-color .3s,transform .3s}
@@ -180,12 +195,6 @@ footer{position:relative;z-index:2;text-align:center;color:var(--muted);font:400
 
 <canvas id="bg3d"></canvas>
 
-<div id="loader">
-  <div class="jc">JOSEPH CLEOFE</div>
-  <div id="pct">0%</div>
-  <div id="bar"><i></i></div>
-</div>
-
 <nav class="nav" id="nav">
   <a class="brand" href="#home"><b><img src="profile.png" alt="Joseph Cleofe" onerror="this.replaceWith(document.createTextNode('JC'))"></b>JosephCleofe</a>
   <div class="links">
@@ -210,7 +219,7 @@ footer{position:relative;z-index:2;text-align:center;color:var(--muted);font:400
       <div>
         <span class="tag reveal">Web developer &middot; Philippines</span>
         <h1 class="reveal" style="--d:.08s">Hi, I'm Joseph. I build web apps that <span>people can use.</span></h1>
-        <p class="lead reveal" style="--d:.16s">I'm a 17-year-old web developer. I build sign-in, dashboards, data and file uploads with HTML, CSS, JavaScript and Java, on Firebase and MySQL. Right now I'm building a Lost and Found web app, one working piece at a time.</p>
+        <p class="lead reveal" style="--d:.16s">I'm a 17-year-old web developer. I build sign-in, dashboards, data and file uploads with HTML, CSS, JavaScript and Java, on Firebase and MySQL. I've finished a Lost and Found web app and a Java library system, each built one working piece at a time.</p>
         <div class="facts reveal" style="--d:.24s">
           <div>Role<b>Web Developer</b></div>
           <div>Age<b>17 yrs old</b></div>
@@ -313,15 +322,35 @@ footer{position:relative;z-index:2;text-align:center;color:var(--muted);font:400
     <p class="sub reveal">One working piece at a time.</p>
     <div class="grid">
       <article class="proj reveal tilt">
-        <h3>Lost and Found <span class="status">In progress</span></h3>
+        <h3>Lost and Found <span class="status">Complete</span></h3>
         <p>A web app for reporting and recovering lost items, with a user dashboard for posting and searching and an admin dashboard for reviewing and managing reports.</p>
         <div class="chips"><span class="chip">HTML</span><span class="chip">CSS</span><span class="chip">JavaScript</span><span class="chip">Firebase Auth</span><span class="chip">Firestore</span><span class="chip">Storage</span></div>
+        <a class="btn primary" href="https://lostandfound-daet.vercel.app" target="_blank" rel="noopener">Visit live site &#8599;</a>
       </article>
       <article class="proj reveal tilt" style="--d:.1s">
         <h3>Library System <span class="status">Complete</span></h3>
-        <p>A library system built with Java and MySQL for keeping track of books and records.</p>
+        <p>A library system built with Java and MySQL for managing books, students and borrow and return records, with an admin panel, a history view and dark mode.</p>
         <div class="chips"><span class="chip">Java</span><span class="chip">MySQL</span></div>
       </article>
+    </div>
+
+    <div class="label reveal">Library System &middot; proof of work</div>
+    <p class="sub reveal">Drag to spin the cylinder. Click a side image to bring it front, click the front image to enlarge it.</p>
+    <div class="cyl reveal">
+      <div class="cyl-stage" id="cylStage" tabindex="0" role="group" aria-label="Library System screenshots">
+        <div class="cyl-ring" id="cylRing">
+          <figure class="cyl-item" data-cap="Home screen"><img src="lib1.png" alt="Library System home screen with Sign In, Credits and Exit" draggable="false"><figcaption>Home screen</figcaption></figure>
+          <figure class="cyl-item" data-cap="Books panel"><img src="lib2.png" alt="Library System books panel with search and add book" draggable="false"><figcaption>Books panel</figcaption></figure>
+          <figure class="cyl-item" data-cap="Borrowing books"><img src="lib3.png" alt="Library System students panel with the borrow books form" draggable="false"><figcaption>Borrowing books</figcaption></figure>
+          <figure class="cyl-item" data-cap="System flowchart"><img src="flowlib.png" alt="Library System flowchart" draggable="false"><figcaption>System flowchart</figcaption></figure>
+        </div>
+      </div>
+      <div class="cyl-ui">
+        <button class="icon-btn" id="cylPrev" aria-label="Previous image">&#8592;</button>
+        <div class="cyl-cap" id="cylCap"></div>
+        <button class="icon-btn" id="cylNext" aria-label="Next image">&#8594;</button>
+      </div>
+      <div class="cyl-dots" id="cylDots"></div>
     </div>
   </section>
 
@@ -349,6 +378,14 @@ footer{position:relative;z-index:2;text-align:center;color:var(--muted);font:400
 </main>
 
 <footer>&copy; Joseph Cleofe &middot; Portfolio 2026</footer>
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Proof of work image">
+  <div class="lb-curtain" id="lbCurtain"></div>
+  <div class="lb-body" id="lbBody">
+    <button class="icon-btn lb-x" id="lbX" aria-label="Close">&#10005;</button>
+    <img id="lbImg" alt="">
+    <div class="lb-cap" id="lbCap"></div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 <audio id="bgm" src="bgm.mp3" loop preload="auto"></audio>
 
@@ -356,19 +393,6 @@ footer{position:relative;z-index:2;text-align:center;color:var(--muted);font:400
 (function(){
   var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
   var root=document.documentElement, body=document.body;
-
-  /* ---------- Loader: 0 to 100% in 2 seconds ---------- */
-  (function(){
-    var pct=$('#pct'), bar=$('#bar i'), start=null, D=2000;
-    function step(t){
-      if(start===null) start=t;
-      var p=Math.min(1,(t-start)/D), e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
-      pct.textContent=Math.round(e*100)+'%'; bar.style.width=(e*100)+'%';
-      if(p<1) requestAnimationFrame(step);
-      else setTimeout(function(){ $('#loader').classList.add('done'); setTimeout(function(){body.classList.add('ready');initReveal();dropBadge();},350); },150);
-    }
-    requestAnimationFrame(step);
-  })();
 
   /* ---------- Scroll reveal ---------- */
   function initReveal(){
@@ -541,70 +565,127 @@ footer{position:relative;z-index:2;text-align:center;color:var(--muted);font:400
     if(window.ResizeObserver) new ResizeObserver(function(){measure();render();}).observe(wrap);
   })();
 
-  /* ---------- Hover reveal portrait ---------- */
-  /* Pixel reveal: blocks of the Batman image appear under the cursor (sharp core,
-     blocky mosaic edge) and fade out as a pixel trail. */
+  /* ---------- Liquid cursor reveal (portrait) ---------- */
+  /* A gooey blob follows the cursor on a spring with a lagging tail and shed droplets.
+     The blobs are summed in a small mask, thresholded into one liquid shape, and the
+     Batman image is only kept where the mask is. */
   (function(){
     var p=$('#portrait'), cv=$('#pix'), g=cv.getContext('2d'), img=new Image(), ok=false;
-    var DPR=Math.min(2,window.devicePixelRatio||1);
-    var CW=0,CH=0,CELL=16,COLS=0,ROWS=0,heat,seed,mos,sc=1,ox=0,oy=0,mx=-999,my=-999,inside=false,raf=null;
+    var DPR=Math.min(2,window.devicePixelRatio||1), S=3, CW=0, CH=0, MW=0, MH=0, R0=60;
+    var mk=document.createElement('canvas'), mg=mk.getContext('2d',{willReadFrequently:true});
+    var head={x:0,y:0,vx:0,vy:0,r:0}, tail={x:0,y:0,vx:0,vy:0}, tx=0, ty=0, inside=false, drops=[], raf=null;
     img.onload=function(){ok=true;layout();};
     img.src='batman.png';
-
     function layout(){
       CW=p.clientWidth; CH=p.clientHeight; if(!CW||!CH) return;
-      CELL=Math.max(12,Math.round(CW/16));
-      COLS=Math.ceil(CW/CELL); ROWS=Math.ceil(CH/CELL);
       cv.width=CW*DPR; cv.height=CH*DPR; g.setTransform(DPR,0,0,DPR,0,0);
-      heat=new Float32Array(COLS*ROWS); seed=new Float32Array(COLS*ROWS);
-      for(var i=0;i<seed.length;i++) seed[i]=Math.random();
-      if(!ok) return;
-      sc=Math.max(CW/img.naturalWidth,CH/img.naturalHeight);
-      ox=(CW-img.naturalWidth*sc)/2; oy=(CH-img.naturalHeight*sc)/2;
-      // one pixel per block, used for the blocky edge (two-step downscale keeps colours clean)
-      var mid=document.createElement('canvas'); mid.width=COLS*4; mid.height=ROWS*4;
-      var mgx=mid.getContext('2d'); mgx.imageSmoothingQuality='high';
-      mgx.drawImage(img,ox/CELL*4,oy/CELL*4,img.naturalWidth*sc/CELL*4,img.naturalHeight*sc/CELL*4);
-      mos=document.createElement('canvas'); mos.width=COLS; mos.height=ROWS;
-      var mg=mos.getContext('2d'); mg.imageSmoothingQuality='high';
-      mg.drawImage(mid,0,0,COLS,ROWS);
+      MW=Math.ceil(CW/S); MH=Math.ceil(CH/S); mk.width=MW; mk.height=MH;
+      R0=Math.max(46,CW*.19);
     }
-
+    function blob(x,y,r){
+      var X=x/S, Y=y/S, Rr=r*2/S, gr=mg.createRadialGradient(X,Y,0,X,Y,Rr);
+      gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(1,'rgba(255,255,255,0)');
+      mg.fillStyle=gr; mg.beginPath(); mg.arc(X,Y,Rr,0,6.2832); mg.fill();
+    }
     function frame(){
-      raf=null; if(!ok||!heat) return;
-      g.clearRect(0,0,CW,CH);
-      var live=false, i, c, r;
-      if(inside){
-        var cc=Math.floor(mx/CELL), rr=Math.floor(my/CELL);
-        for(var dr=-3;dr<=3;dr++) for(var dc=-3;dc<=3;dc++){
-          c=cc+dc; r=rr+dr; if(c<0||r<0||c>=COLS||r>=ROWS) continue;
-          i=r*COLS+c;
-          var d=Math.max(Math.abs(dc),Math.abs(dr));          // square distance, so the shape is blocky, not round
-          var v=d<=2?1:(seed[i]>.4?.55:0);                    // sharp core, ragged mosaic border
-          if(v>heat[i]) heat[i]=v;
-        }
+      raf=null; if(!ok||!MW) return;
+      head.vx+=(tx-head.x)*.17; head.vy+=(ty-head.y)*.17; head.vx*=.68; head.vy*=.68; head.x+=head.vx; head.y+=head.vy;
+      tail.vx+=(head.x-tail.x)*.07; tail.vy+=(head.y-tail.y)*.07; tail.vx*=.78; tail.vy*=.78; tail.x+=tail.vx; tail.y+=tail.vy;
+      var sp=Math.sqrt(head.vx*head.vx+head.vy*head.vy), tr=inside?R0*(1+Math.min(sp,16)*.012):0;
+      head.r+=(tr-head.r)*(inside?.16:.09);
+      if(inside&&sp>2.4&&drops.length<36) drops.push({x:head.x-head.vx*2+(Math.random()-.5)*14,y:head.y-head.vy*2+(Math.random()-.5)*14,r:head.r*(.32+Math.random()*.3)});
+      mg.globalCompositeOperation='source-over'; mg.clearRect(0,0,MW,MH); mg.globalCompositeOperation='lighter';
+      var live=head.r>.8, i;
+      if(live){ blob(head.x,head.y,head.r); blob(tail.x,tail.y,head.r*.78); }
+      for(i=drops.length-1;i>=0;i--){ var d=drops[i]; d.r*=.94; d.y+=.4; if(d.r<2){drops.splice(i,1);continue;} blob(d.x,d.y,d.r); live=true; }
+      if(live){
+        var im=mg.getImageData(0,0,MW,MH), a=im.data, k, v;
+        for(k=3;k<a.length;k+=4){ v=(a[k]-112)/36; a[k]=v<=0?0:v>=1?255:Math.round(v*v*(3-2*v)*255); }   // threshold = liquid surface
+        mg.globalCompositeOperation='source-over'; mg.putImageData(im,0,0);
       }
-      g.imageSmoothingEnabled=false;
-      for(r=0;r<ROWS;r++) for(c=0;c<COLS;c++){
-        i=r*COLS+c; var h=heat[i]; if(h<.03){heat[i]=0;continue;}
-        live=true;
-        var x=c*CELL, y=r*CELL;
-        if(h>=.6){ g.globalAlpha=1; g.drawImage(img,(x-ox)/sc,(y-oy)/sc,CELL/sc,CELL/sc,x,y,CELL,CELL); }
-        else { g.globalAlpha=Math.min(1,h*1.8); g.drawImage(mos,c,r,1,1,x,y,CELL,CELL); }
-        heat[i]=h*.9;
+      g.globalCompositeOperation='source-over'; g.clearRect(0,0,CW,CH);
+      if(live){
+        var sc=Math.max(CW/img.naturalWidth,CH/img.naturalHeight), w=img.naturalWidth*sc, h=img.naturalHeight*sc;
+        g.drawImage(img,(CW-w)/2,(CH-h)/2,w,h);
+        g.globalCompositeOperation='destination-in'; g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high';
+        g.drawImage(mk,0,0,MW*S,MH*S); g.globalCompositeOperation='source-over';
       }
-      g.globalAlpha=1;
       if(live||inside) raf=requestAnimationFrame(frame);
     }
     function kick(){ if(!raf) raf=requestAnimationFrame(frame); }
-    function move(e){var b=p.getBoundingClientRect();mx=e.clientX-b.left;my=e.clientY-b.top;kick();}
-
-    p.addEventListener('pointerenter',function(e){inside=true;move(e);});
-    p.addEventListener('pointermove',move);
-    p.addEventListener('pointerleave',function(){inside=false;kick();});
-    p.addEventListener('pointerdown',function(e){inside=true;move(e);});
-    window.addEventListener('resize',function(){layout();});
+    function pos(e){var b=p.getBoundingClientRect();tx=e.clientX-b.left;ty=e.clientY-b.top;}
+    p.addEventListener('pointerenter',function(e){ pos(e); if(head.r<1){head.x=tail.x=tx;head.y=tail.y=ty;head.vx=head.vy=tail.vx=tail.vy=0;} inside=true; kick(); });
+    p.addEventListener('pointermove',function(e){ pos(e); kick(); });
+    p.addEventListener('pointerdown',function(e){ pos(e); if(head.r<1){head.x=tail.x=tx;head.y=tail.y=ty;} inside=true; kick(); });
+    p.addEventListener('pointerleave',function(){ inside=false; kick(); });
+    window.addEventListener('resize',layout);
     layout();
+  })();
+
+  /* ---------- Cylinder carousel + mask-transition lightbox ---------- */
+  (function(){
+    var st=$('#cylStage'), ring=$('#cylRing'), cap=$('#cylCap'), dotsEl=$('#cylDots');
+    var base=$$('.cyl-item',ring), K=base.length, n=K*2, step=360/n, items, w=420, r=550, pos=0, target=0, raf=null, drag=false, sx=0, lx=0, lt=0, p0=0, moved=0, vel=0, dots=[];
+    base.forEach(function(f){var c=f.cloneNode(true);c.setAttribute('aria-hidden','true');ring.appendChild(c);});   // 2 x K panels so the ring reads as a cylinder
+    items=$$('.cyl-item',ring);
+    for(var q=0;q<K;q++)(function(q){var b=document.createElement('button');b.setAttribute('aria-label',base[q].getAttribute('data-cap'));b.addEventListener('click',function(){var f=((Math.round(target)%n)+n)%n%K, dl=q-f; if(dl>K/2)dl-=K; if(dl<-K/2)dl+=K; go(Math.round(target)+dl);});dotsEl.appendChild(b);dots.push(b);})(q);
+    function mod(a,m){return ((a%m)+m)%m;}
+    function layout(){
+      var sw=st.clientWidth; w=Math.min(sw*(sw<600?.66:.5),520); var h=w*.5625; r=w*1.3;
+      st.style.setProperty('--w',w+'px'); st.style.setProperty('--h',h+'px'); st.style.height=(h+56)+'px';
+      items.forEach(function(it,i){it.style.transform='rotateY('+(i*step)+'deg) translateZ('+r+'px)';});
+      render();
+    }
+    function render(){
+      ring.style.transform='translateZ('+(-r)+'px) rotateY('+(-pos*step)+'deg)';
+      items.forEach(function(it,i){ var d=mod(i-pos+n/2,n)-n/2, a=Math.abs(d)*step; it.style.opacity=a>=95?0:Math.max(0,1-a/115).toFixed(3); });
+    }
+    function label(){ var i=mod(Math.round(target),n)%K; cap.textContent=(i+1)+' / '+K+'  ·  '+base[i].getAttribute('data-cap'); dots.forEach(function(d,k){d.classList.toggle('on',k===i)}); }
+    function tick(){ raf=null; if(!drag){ var d=target-pos; if(Math.abs(d)<.002) pos=target; else pos+=d*.14; } render(); if(drag||pos!==target) raf=requestAnimationFrame(tick); }
+    function kick(){ if(!raf) raf=requestAnimationFrame(tick); }
+    function go(t){ target=t; label(); kick(); }
+    function mv(e){ var dx=e.clientX-sx; moved=Math.max(moved,Math.abs(dx)); pos=p0-dx/(w*.42); var dt=Math.max(1,e.timeStamp-lt); vel=vel*.6+((lx-e.clientX)/(w*.42))/dt*16*.4; lx=e.clientX; lt=e.timeStamp; }
+    function up(){ drag=false; st.classList.remove('drag'); window.removeEventListener('pointermove',mv); window.removeEventListener('pointerup',up); window.removeEventListener('pointercancel',up); go(Math.round(pos+Math.max(-2,Math.min(2,vel*6)))); }
+    st.addEventListener('pointerdown',function(e){ if(e.button) return; drag=true; moved=0; sx=lx=e.clientX; lt=e.timeStamp; p0=pos; vel=0; st.classList.add('drag'); window.addEventListener('pointermove',mv); window.addEventListener('pointerup',up); window.addEventListener('pointercancel',up); kick(); });
+    st.addEventListener('click',function(e){
+      if(moved>6) return;
+      var it=e.target.closest('.cyl-item'); if(!it) return;
+      var t0=Math.round(target), i=items.indexOf(it), dl=mod(i-mod(t0,n)+n/2,n)-n/2;
+      if(dl===0) openLB(it,e.clientX,e.clientY); else go(t0+dl);
+    });
+    st.addEventListener('keydown',function(e){
+      if(e.key==='ArrowLeft'){e.preventDefault();go(Math.round(target)-1);}
+      else if(e.key==='ArrowRight'){e.preventDefault();go(Math.round(target)+1);}
+      else if(e.key==='Enter'){ var it=items[mod(Math.round(target),n)], b=it.getBoundingClientRect(); openLB(it,b.left+b.width/2,b.top+b.height/2); }
+    });
+    $('#cylPrev').addEventListener('click',function(){go(Math.round(target)-1)});
+    $('#cylNext').addEventListener('click',function(){go(Math.round(target)+1)});
+    window.addEventListener('resize',layout);
+    layout(); label();
+
+    /* Lightbox: a circular mask grows from the click point (a colour curtain first, then the image
+       panel right behind it) and shrinks back to the same point on close. */
+    var lb=$('#lb'), cu=$('#lbCurtain'), bd=$('#lbBody'), im=$('#lbImg'), lcap=$('#lbCap'), ox=0, oy=0, isOpen=false, anims=[];
+    var EASE='cubic-bezier(.76,0,.24,1)', reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+    function reach(){return Math.sqrt(Math.pow(Math.max(ox,innerWidth-ox),2)+Math.pow(Math.max(oy,innerHeight-oy),2))+6;}
+    function circ(rad){return 'circle('+rad+'px at '+ox+'px '+oy+'px)';}
+    function run(el,from,to,delay,dur){ var a=el.animate([{clipPath:circ(from)},{clipPath:circ(to)}],{duration:reduce?1:dur,delay:reduce?0:delay,easing:EASE,fill:'both'}); anims.push(a); return a; }
+    function clear(){ anims.forEach(function(a){a.cancel()}); anims=[]; }
+    function openLB(it,x,y){
+      if(isOpen) return; isOpen=true; ox=x; oy=y;
+      var pic=it.querySelector('img'); im.src=pic.getAttribute('src'); im.alt=pic.alt; lcap.textContent=it.getAttribute('data-cap');
+      clear(); lb.hidden=false; document.body.style.overflow='hidden';
+      var R=reach(); run(cu,0,R,0,720); run(bd,0,R,150,720);
+      setTimeout(function(){$('#lbX').focus({preventScroll:true})},500);
+    }
+    function closeLB(){
+      if(!isOpen) return; isOpen=false;
+      var R=reach(); clear(); run(bd,R,0,0,620); var a=run(cu,R,0,140,620);
+      a.onfinish=function(){ if(isOpen) return; clear(); lb.hidden=true; document.body.style.overflow=''; };
+    }
+    $('#lbX').addEventListener('click',closeLB);
+    bd.addEventListener('click',function(e){ if(e.target===bd) closeLB(); });
+    window.addEventListener('keydown',function(e){ if(e.key==='Escape') closeLB(); });
   })();
 
   /* ---------- Subtle tilt on project cards ---------- */
@@ -665,6 +746,9 @@ footer{position:relative;z-index:2;text-align:center;color:var(--muted);font:400
     requestAnimationFrame(draw);
   }
   requestAnimationFrame(draw);
+
+  /* ---------- Start right away (no loader) ---------- */
+  body.classList.add('ready'); initReveal(); dropBadge();
 })();
 </script>
 </body>
