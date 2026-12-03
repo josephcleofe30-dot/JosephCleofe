@@ -140,6 +140,18 @@ h1 span{color:var(--muted)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{padding:4px 9px;border:1px solid var(--line);font:400 11px "JetBrains Mono";color:var(--muted)}
 
+/* ---------- Agentic build intro ---------- */
+#agents{position:fixed;inset:0;z-index:99;pointer-events:none;overflow:hidden}
+.ag{position:absolute;left:0;top:0;will-change:transform}
+.ag svg{width:22px;height:22px;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));transition:transform .12s}
+.ag.click svg{transform:scale(.75)}
+.ag span{position:absolute;left:18px;top:20px;padding:2px 7px;border-radius:4px;font:500 10px "JetBrains Mono";color:#000;white-space:nowrap}
+.agbox{position:absolute;border:1px dashed;border-radius:2px;opacity:0;pointer-events:none;transition:all .3s cubic-bezier(.3,.9,.3,1)}
+#skipBuild{position:fixed;right:18px;bottom:18px;z-index:100;padding:8px 14px;font:500 12px "JetBrains Mono";letter-spacing:.5px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer}
+#skipBuild:hover{border-color:var(--text)}
+.typing::after{content:"";display:inline-block;width:2px;height:1em;margin-left:2px;background:var(--text);vertical-align:-.12em;animation:blink .7s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
 /* ---------- Work: live link, cylinder carousel, lightbox ---------- */
 .proj .btn{display:inline-block;margin-top:18px;padding:10px 18px}
 .cyl{user-select:none;-webkit-user-select:none}
@@ -194,6 +206,8 @@ footer{position:relative;z-index:2;text-align:center;color:var(--muted);font:400
 <body>
 
 <canvas id="bg3d"></canvas>
+<div id="agents" aria-hidden="true"></div>
+<button id="skipBuild" type="button">Skip build</button>
 
 <nav class="nav" id="nav">
   <a class="brand" href="#home"><b><img src="profile.png" alt="Joseph Cleofe" onerror="this.replaceWith(document.createTextNode('JC'))"></b>JosephCleofe</a>
@@ -747,8 +761,88 @@ footer{position:relative;z-index:2;text-align:center;color:var(--muted);font:400
   }
   requestAnimationFrame(draw);
 
-  /* ---------- Start right away (no loader) ---------- */
-  body.classList.add('ready'); initReveal(); dropBadge();
+  /* ---------- Agentic build intro: several cursors "build" the home page ---------- */
+  function agentBuild(){
+    var layer=$('#agents'), skipBtn=$('#skipBuild'), skipped=false, finished=false, badgeDone=false, typed=[], timers=[];
+    var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+    function wait(ms){return new Promise(function(r){timers.push(setTimeout(r,ms));});}
+    function drop(){ if(!badgeDone){badgeDone=true;dropBadge();} }
+    function finish(){
+      if(finished) return; finished=true;
+      typed.forEach(function(x){x[0].nodeValue=x[1];});
+      $$('#home .reveal').forEach(function(e){e.classList.add('in');e.classList.remove('typing');e.style.minHeight='';});
+      $$('#home .facts div,#home .cta .btn').forEach(function(e){e.style.opacity='';e.style.transition='';});
+      body.classList.add('ready'); body.style.overflow='';
+      layer.remove(); skipBtn.remove(); initReveal(); drop();
+    }
+    skipBtn.onclick=function(){skipped=true;timers.forEach(clearTimeout);finish();};
+    if(reduce){finish();return;}
+    window.scrollTo(0,0); body.style.overflow='hidden';
+
+    var tag=$('#home .tag'), h1=$('#home h1'), lead=$('#home .lead'), facts=$('#home .facts'), cta=$('#home .cta'), wrap=$('#badgeWrap');
+    var cells=$$('#home .facts div'), btns=$$('#home .cta .btn');
+    function prep(el){
+      var o={el:el,nodes:[],total:0}, tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT), n;
+      while((n=tw.nextNode())) if(n.nodeValue.trim()){o.nodes.push([n,n.nodeValue]);typed.push([n,n.nodeValue]);o.total+=n.nodeValue.length;}
+      el.style.minHeight=el.offsetHeight+'px';
+      o.nodes.forEach(function(x){x[0].nodeValue='';});
+      return o;
+    }
+    var P={tag:prep(tag),h1:prep(h1),lead:prep(lead)};
+    cells.concat(btns).forEach(function(c){c.style.opacity=0;c.style.transition='opacity .4s';});
+
+    var defs=[['#ff5c8a','agent·layout'],['#4da3ff','agent·styles'],['#ffc83d','agent·copy'],['#3ddc97','agent·assets']];
+    var ag=defs.map(function(d,i){
+      var el=document.createElement('div'), box=document.createElement('div'), x=i%2?innerWidth+50:-50, y=i<2?-50:innerHeight+50;
+      el.className='ag'; el.innerHTML='<svg viewBox="0 0 20 20"><path d="M2 1l15 8-6.5 1.8L8 17z" fill="'+d[0]+'" stroke="#000" stroke-width="1"/></svg><span style="background:'+d[0]+'">'+d[1]+'</span>';
+      box.className='agbox'; box.style.borderColor=d[0]; box.style.background=d[0]+'18';
+      el.style.transform='translate('+x+'px,'+y+'px)';
+      layer.appendChild(box); layer.appendChild(el);
+      return {el:el,box:box};
+    });
+    void layer.offsetWidth;
+    function go(a,x,y,ms){a.el.style.transition='transform '+ms+'ms cubic-bezier(.5,0,.2,1)';a.el.style.transform='translate('+x+'px,'+y+'px)';return wait(ms);}
+    function visit(a,el,fx,ms){var b=el.getBoundingClientRect();return go(a,b.left+Math.min(b.width*(fx==null?.3:fx),200),b.top+Math.min(b.height*.5,36),ms||800);}
+    function frame(a,b){var s=a.box.style;s.left=b.left-4+'px';s.top=b.top-4+'px';s.width=b.width+8+'px';s.height=b.height+8+'px';s.opacity=1;}
+    function unframe(a){a.box.style.opacity=0;}
+    function click(a){a.el.classList.add('click');return wait(150).then(function(){a.el.classList.remove('click');});}
+    async function type(a,o,dur){
+      await visit(a,o.el,.12,700); frame(a,o.el.getBoundingClientRect());
+      o.el.classList.add('in','typing');
+      var tick=30, per=Math.max(1,Math.ceil(o.total/(dur/tick))), done=0;
+      while(done<o.total){
+        done=Math.min(o.total,done+per); var left=done;
+        o.nodes.forEach(function(x){x[0].nodeValue=x[1].slice(0,Math.max(0,Math.min(x[1].length,left)));left-=x[1].length;});
+        await wait(tick);
+      }
+      o.el.classList.remove('typing'); o.el.style.minHeight=''; unframe(a);
+    }
+    async function layoutAgent(a){
+      await go(a,innerWidth*.45,20,900); frame(a,{left:0,top:0,width:innerWidth,height:62});
+      body.classList.add('ready'); await click(a); await wait(600); unframe(a);
+      await wait(1500);
+      await visit(a,wrap,.5,900); frame(a,wrap.getBoundingClientRect());
+      wrap.classList.add('in'); await click(a); drop(); await wait(900); unframe(a);
+    }
+    async function copyAgent(a){ await type(a,P.tag,450); await type(a,P.h1,1500); }
+    async function assetsAgent(a){ await type(a,P.lead,2300); }
+    async function stylesAgent(a){
+      await visit(a,facts,.1,900); facts.classList.add('in');
+      for(var i=0;i<cells.length;i++){
+        var c=cells[i]; await visit(a,c,.5,230); frame(a,c.getBoundingClientRect()); c.style.opacity=1; await wait(110);
+      }
+      unframe(a); cta.classList.add('in');
+      for(var j=0;j<btns.length;j++){
+        var b=btns[j]; await visit(a,b,.5,420); frame(a,b.getBoundingClientRect()); await click(a); b.style.opacity=1; await wait(250); unframe(a);
+      }
+    }
+    Promise.all([layoutAgent(ag[0]),stylesAgent(ag[1]),copyAgent(ag[2]),assetsAgent(ag[3])]).then(function(){
+      return Promise.all(ag.map(function(a,i){return go(a,i%2?innerWidth+80:-80,i<2?-80:innerHeight+80,650);}));
+    }).then(finish);
+  }
+
+  /* ---------- Start ---------- */
+  agentBuild();
 })();
 </script>
 </body>
